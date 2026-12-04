@@ -1,7 +1,7 @@
-import { MysteryHuntGame } from './components/mystery/MysteryHuntGame';
+import { PandasMysteryRun } from './components/runner/PandasMysteryRun';
 
 export function App() {
-  return <MysteryHuntGame />;
+  return <PandasMysteryRun />;
 }
 
 export default App;
