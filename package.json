@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "homepage": "https://exofttechnologies.github.io/aroosacare",
+  "homepage": "https://thearoosa.com",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
