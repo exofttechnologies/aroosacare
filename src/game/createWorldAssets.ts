@@ -6,6 +6,7 @@ export const SEGMENT_LENGTH = 24;
 export const NUM_SEGMENTS = 7;
 
 export type ObstacleKind = 'log' | 'rock' | 'bush' | 'branch' | 'gap';
+export type CollectibleKind = 'token' | 'envelope' | 'mysteryBox' | 'badge';
 
 export interface ActiveObstacle {
   mesh: THREE.Group;
@@ -17,6 +18,8 @@ export interface ActiveObstacle {
 
 export interface ActiveToken {
   mesh: THREE.Group;
+  kind: CollectibleKind;
+  points: number;
   lane: number;
   z: number;
   y: number;
@@ -38,6 +41,11 @@ export interface WorldMaterials {
   waterMat: THREE.MeshStandardMaterial;
   tokenRingMat: THREE.MeshStandardMaterial;
   tokenCoreMat: THREE.MeshStandardMaterial;
+  tokenGlowMat: THREE.MeshBasicMaterial;
+  goldEnvelopeMat: THREE.MeshStandardMaterial;
+  emeraldSealMat: THREE.MeshStandardMaterial;
+  creamParcelMat: THREE.MeshStandardMaterial;
+  ribbonGreenMat: THREE.MeshStandardMaterial;
 }
 
 export function createWorldMaterials(): WorldMaterials {
@@ -70,6 +78,40 @@ export function createWorldMaterials(): WorldMaterials {
       emissiveIntensity: 0.85,
       roughness: 0.15,
       metalness: 0.35,
+    }),
+    tokenGlowMat: new THREE.MeshBasicMaterial({
+      color: 0x9cf03a,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+    }),
+    goldEnvelopeMat: new THREE.MeshStandardMaterial({
+      color: 0xfacc15,
+      emissive: 0xb45309,
+      emissiveIntensity: 0.42,
+      roughness: 0.24,
+      metalness: 0.7,
+    }),
+    emeraldSealMat: new THREE.MeshStandardMaterial({
+      color: 0x52c41a,
+      emissive: 0x2f850a,
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
+      metalness: 0.25,
+    }),
+    creamParcelMat: new THREE.MeshStandardMaterial({
+      color: 0xfff8e7,
+      emissive: 0xd6c49d,
+      emissiveIntensity: 0.25,
+      roughness: 0.35,
+      metalness: 0.12,
+    }),
+    ribbonGreenMat: new THREE.MeshStandardMaterial({
+      color: 0x6ce024,
+      emissive: 0x368c0b,
+      emissiveIntensity: 0.45,
+      roughness: 0.28,
+      metalness: 0.2,
     }),
   };
 }
@@ -381,21 +423,98 @@ export function createObstacleMesh(kind: ObstacleKind, mats: WorldMaterials): TH
   return grp;
 }
 
-export function createMysteryTokenMesh(mats: WorldMaterials): THREE.Group {
+export function getCollectiblePoints(kind: CollectibleKind): number {
+  switch (kind) {
+    case 'envelope':
+      return 50;
+    case 'mysteryBox':
+      return 65;
+    case 'badge':
+      return 80;
+    default:
+      return 25;
+  }
+}
+
+export function createMysteryTokenMesh(
+  mats: WorldMaterials,
+  kind: CollectibleKind = 'token'
+): THREE.Group {
   const grp = new THREE.Group();
 
-  const outerRing = new THREE.Mesh(
-    new THREE.TorusGeometry(0.36, 0.07, 10, 22),
-    mats.tokenRingMat
-  );
-  outerRing.castShadow = true;
-  grp.add(outerRing);
+  // Soft translucent glow aura around every collectible
+  const aura = new THREE.Mesh(new THREE.SphereGeometry(0.46, 12, 10), mats.tokenGlowMat);
+  grp.add(aura);
 
-  const innerCore = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.22, 0),
-    mats.tokenCoreMat
-  );
-  grp.add(innerCore);
+  if (kind === 'envelope') {
+    // Golden Secret Envelope with Emerald Wax Seal
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.42, 0.08), mats.goldEnvelopeMat);
+    body.castShadow = true;
+    grp.add(body);
+
+    const flap = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.24, 3), mats.goldEnvelopeMat);
+    flap.rotation.z = Math.PI;
+    flap.rotation.y = Math.PI / 6;
+    flap.scale.set(1.25, 1, 0.22);
+    flap.position.set(0, 0.08, 0.05);
+    grp.add(flap);
+
+    const waxSeal = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.04, 14), mats.emeraldSealMat);
+    waxSeal.rotation.x = Math.PI / 2;
+    waxSeal.position.set(0, -0.02, 0.07);
+    grp.add(waxSeal);
+  } else if (kind === 'mysteryBox') {
+    // Mysterious Floating Satin-Wrapped Object with Green Ribbon Bow
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.42, 0.46), mats.creamParcelMat);
+    cube.castShadow = true;
+    grp.add(cube);
+
+    const ribA = new THREE.Mesh(new THREE.BoxGeometry(0.49, 0.44, 0.1), mats.ribbonGreenMat);
+    grp.add(ribA);
+
+    const ribB = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.44, 0.49), mats.ribbonGreenMat);
+    grp.add(ribB);
+
+    const bowL = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 14), mats.ribbonGreenMat);
+    bowL.position.set(-0.1, 0.26, 0);
+    bowL.rotation.y = Math.PI / 2;
+    grp.add(bowL);
+
+    const bowR = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.035, 8, 14), mats.ribbonGreenMat);
+    bowR.position.set(0.1, 0.26, 0);
+    bowR.rotation.y = Math.PI / 2;
+    grp.add(bowR);
+  } else if (kind === 'badge') {
+    // Special Discovery Badge: Gleaming Emerald & Gold Star Emblem
+    const shield = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.34, 0.34, 0.08, 6),
+      mats.emeraldSealMat
+    );
+    shield.rotation.x = Math.PI / 2;
+    shield.castShadow = true;
+    grp.add(shield);
+
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.37, 0.05, 8, 24), mats.goldEnvelopeMat);
+    grp.add(rim);
+
+    const starCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), mats.goldEnvelopeMat);
+    starCore.position.z = 0.05;
+    grp.add(starCore);
+  } else {
+    // Glowing Green Mystery Token (emerald prism inside luminous halo ring)
+    const outerRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.36, 0.06, 10, 22),
+      mats.ribbonGreenMat
+    );
+    outerRing.castShadow = true;
+    grp.add(outerRing);
+
+    const innerCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.23, 0),
+      mats.tokenCoreMat
+    );
+    grp.add(innerCore);
+  }
 
   return grp;
 }

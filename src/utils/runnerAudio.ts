@@ -221,6 +221,28 @@ class RunnerAudioEngine {
       osc.stop(t + 0.5);
     });
   }
+
+  public playDiscoveryUnlock() {
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain || this.isMuted) return;
+    const now = ctx.currentTime;
+    const notes = [587.33, 739.99, 880.0, 1174.66, 1479.98];
+    notes.forEach((f, idx) => {
+      if (!this.masterGain) return;
+      const t = now + idx * 0.075;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + 0.55);
+      osc.connect(g);
+      g.connect(this.masterGain);
+      osc.start(t);
+      osc.stop(t + 0.58);
+    });
+  }
 }
 
 export const runnerAudio = new RunnerAudioEngine();

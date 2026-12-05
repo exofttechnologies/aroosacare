@@ -22,7 +22,7 @@ export interface PandaRig {
 }
 
 export interface PandaAnimState {
-  mode: 'welcome' | 'running' | 'crashed' | 'celebrate';
+  mode: 'welcome' | 'running' | 'discovery' | 'crashed' | 'celebrate';
   runPhase: number;
   speedRatio: number;
   y: number;
@@ -387,18 +387,41 @@ export function updatePandaRig(rig: PandaRig, state: PandaAnimState, time: numbe
   rig.surprisedMouth.visible = mode === 'crashed';
 
   if (mode === 'welcome') {
-    // Panda faces the camera (+Z) on Welcome screen & waves cheerfully!
-    rig.root.rotation.y = Math.PI + Math.sin(time * 1.4) * 0.12;
-    rig.bodyPivot.position.y = 0.72 + Math.sin(time * 3.2) * 0.04;
+    // Panda faces the camera (+Z) on Welcome screen with curious head tilts & cheerful wave
+    const lookWave = Math.sin(time * 0.9);
+    rig.root.rotation.y = Math.PI + Math.sin(time * 1.1) * 0.14;
+    rig.bodyPivot.position.y = 0.72 + Math.sin(time * 3.0) * 0.04;
     rig.bodyPivot.rotation.set(0, 0, 0);
     rig.bodyPivot.scale.set(1, 1, 1);
-    rig.headGroup.rotation.set(Math.sin(time * 2.1) * 0.05, 0, Math.sin(time * 1.8) * 0.08);
+    rig.headGroup.rotation.set(
+      Math.sin(time * 1.9) * 0.06,
+      lookWave * 0.18,
+      Math.sin(time * 1.4) * 0.12
+    );
     rig.leftArmPivot.rotation.set(0.2, 0, 0.25);
-    rig.rightArmPivot.rotation.set(0, 0, -2.35 + Math.sin(time * 7.5) * 0.38);
+    rig.rightArmPivot.rotation.set(0, 0, -2.3 + Math.sin(time * 6.8) * 0.36);
     rig.leftLegPivot.rotation.set(0, 0, 0);
     rig.rightLegPivot.rotation.set(0, 0, 0);
     rig.scarfTailL.rotation.x = -0.18 + Math.sin(time * 4) * 0.08;
     rig.scarfTailR.rotation.x = -0.34 + Math.cos(time * 4.5) * 0.08;
+    return;
+  }
+
+  if (mode === 'discovery') {
+    // Happy mid-run celebration reaction when unlocking a Mystery Stage!
+    const stride = Math.sin(runPhase);
+    const cheerHop = Math.abs(Math.sin(time * 10)) * 0.16;
+    rig.root.rotation.y = -laneTilt * 0.22;
+    rig.bodyPivot.position.y = 0.72 + y + cheerHop;
+    rig.bodyPivot.rotation.set(-0.1, 0, Math.sin(time * 8) * 0.08);
+    rig.bodyPivot.scale.set(1.02, 1.04, 1.02);
+    rig.headGroup.rotation.set(-0.08, Math.sin(time * 7) * 0.12, Math.sin(time * 6) * 0.12);
+    rig.leftArmPivot.rotation.set(-0.3, 0, 2.15 + Math.sin(time * 10) * 0.2);
+    rig.rightArmPivot.rotation.set(-0.3, 0, -2.15 - Math.sin(time * 10) * 0.2);
+    rig.leftLegPivot.rotation.set(-stride * 0.9, 0, 0);
+    rig.rightLegPivot.rotation.set(stride * 0.9, 0, 0);
+    rig.leftEar.position.y = 0.44;
+    rig.rightEar.position.y = 0.44;
     return;
   }
 
@@ -471,24 +494,25 @@ export function updatePandaRig(rig: PandaRig, state: PandaAnimState, time: numbe
     return;
   }
 
-  // Grounded stride + squash-and-stretch on landing + token pop
+  // Grounded stride + squash-and-stretch on landing + excited token pop + curious head glances
   const stride = Math.sin(runPhase);
   const bob = Math.abs(Math.cos(runPhase)) * 0.08;
-  const squashY = 1 - landSquash * 0.18 + collectPop * 0.08;
+  const squashY = 1 - landSquash * 0.18 + collectPop * 0.09;
   const squashXZ = 1 + landSquash * 0.12 - collectPop * 0.04;
+  const curiousLook = Math.sin(time * 0.85) > 0.65 ? Math.sin(time * 3.4) * 0.16 : 0;
 
-  rig.bodyPivot.position.y = 0.72 + bob + collectPop * 0.22;
+  rig.bodyPivot.position.y = 0.72 + bob + collectPop * 0.24;
   rig.bodyPivot.rotation.set(-0.14, 0, -laneTilt * 0.22);
   rig.bodyPivot.scale.set(squashXZ, squashY, squashXZ);
 
   rig.headGroup.rotation.set(
-    0.08 + Math.sin(runPhase * 2) * 0.04,
-    -laneTilt * 0.15,
-    -laneTilt * 0.1 + Math.sin(runPhase) * 0.04
+    0.08 + Math.sin(runPhase * 2) * 0.04 - collectPop * 0.12,
+    -laneTilt * 0.15 + curiousLook,
+    -laneTilt * 0.1 + Math.sin(runPhase) * 0.04 + curiousLook * 0.35
   );
 
-  rig.leftArmPivot.rotation.set(stride * 0.95, 0, 0.16);
-  rig.rightArmPivot.rotation.set(-stride * 0.95, 0, -0.16);
+  rig.leftArmPivot.rotation.set(stride * 0.95 - collectPop * 0.7, 0, 0.16 + collectPop * 0.65);
+  rig.rightArmPivot.rotation.set(-stride * 0.95 - collectPop * 0.7, 0, -0.16 - collectPop * 0.65);
   rig.leftLegPivot.rotation.set(-stride * 1.05, 0, 0);
   rig.rightLegPivot.rotation.set(stride * 1.05, 0, 0);
 }
