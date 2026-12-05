@@ -224,3 +224,17 @@
   0%, 100% { transform: translateY(0px) translateX(0px) scale(0.9); opacity: 0.25; }
   50% { transform: translateY(-28px) translateX(14px) scale(1.15); opacity: 0.7; }
 }
+
+/* Brand Introduction Minimalist Animations */
+.font-poppins {
+  font-family: 'Poppins', 'Inter', system-ui, sans-serif;
+}
+
+@keyframes gentleFloatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-gentle-float {
+  animation: gentleFloatSlow 6s ease-in-out infinite;
+}
