@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-export const BrandIntroductionSection: React.FC = () => {
+interface BrandIntroductionSectionProps {
+  onGuessProduct?: () => void;
+}
+
+export const BrandIntroductionSection: React.FC<BrandIntroductionSectionProps> = ({
+  onGuessProduct,
+}) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [isVisible, setIsVisible] = useState(false);
 
@@ -114,6 +120,18 @@ export const BrandIntroductionSection: React.FC = () => {
             Little Moments.{' '}
             <span className="text-[#3E9611] font-semibold">Lasting Love.</span>
           </p>
+
+          {onGuessProduct && (
+            <div className="pt-4">
+              <button
+                type="button"
+                onClick={onGuessProduct}
+                className="inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-gradient-to-b from-[#66CB1B] to-[#348509] hover:from-[#76D828] hover:to-[#3E9A0E] text-white font-poppins font-semibold text-xs sm:text-sm tracking-[0.14em] uppercase shadow-[0_12px_30px_rgba(32,96,9,0.22)] border border-[#B8FA5E]/80 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+              >
+                <span>Guess the Product</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </section>

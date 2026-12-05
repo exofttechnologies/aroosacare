@@ -1,17 +1,28 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { BrandIntroductionSection } from './components/BrandIntroductionSection';
+import { GuessWhatsComingCampaign } from './components/GuessWhatsComingCampaign';
 import { PandasMysteryRun } from './components/runner/PandasMysteryRun';
 
-export function App() {
-  const [isPlayingGame, setIsPlayingGame] = useState(false);
+type AppView = 'home' | 'runner' | 'guess';
 
-  if (isPlayingGame) {
-    return <PandasMysteryRun onBackToHome={() => setIsPlayingGame(false)} />;
+export function App() {
+  const [view, setView] = useState<AppView>('home');
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [view]);
+
+  if (view === 'runner') {
+    return <PandasMysteryRun onBackToHome={() => setView('home')} />;
+  }
+
+  if (view === 'guess') {
+    return <GuessWhatsComingCampaign onBackToAroosa={() => setView('home')} />;
   }
 
   const base = import.meta.env.BASE_URL;
   const posterSrc = `${base}images/1.png`;
-  const gameIconSrc = `${base}images/panda-game-icon.jpg`;
+  const gameIconSrc = `${base}images/panda-game-icon.png`;
 
   return (
     <div className="w-full min-h-screen bg-white text-slate-900 font-sans select-none">
@@ -32,7 +43,6 @@ export function App() {
             alt="Aroosa"
             className="w-full h-full object-cover object-center md:w-auto md:max-w-full md:object-contain"
           />
-          {/* Subtle bottom edge blend */}
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-black/15 md:hidden"
@@ -40,25 +50,23 @@ export function App() {
         </div>
       </section>
 
-      {/* Scroll Down: Minimalist Brand Introduction Section (no logo, grass-green text, feathered panda edge) */}
-      <BrandIntroductionSection />
+      {/* Scroll Down: Minimalist Brand Introduction Section + Guess the Product Button */}
+      <BrandIntroductionSection onGuessProduct={() => setView('guess')} />
 
-      {/* Floating 3D Panda Game Icon Button on Right Corner */}
+      {/* Floating Background-Free 3D Panda Game Icon on Right Corner */}
       <button
         type="button"
-        onClick={() => setIsPlayingGame(true)}
+        onClick={() => setView('runner')}
         aria-label="Play Panda's Mystery Run game"
         title="Play Panda's Mystery Run"
-        className="fixed bottom-5 right-5 z-40 group flex flex-col items-center cursor-pointer focus:outline-none"
+        className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 group flex flex-col items-center bg-transparent border-none p-0 cursor-pointer focus:outline-none"
       >
-        <div className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden border-[3px] border-white ring-2 ring-[#4CA61B]/80 shadow-[0_12px_30px_rgba(24,72,12,0.38)] transition-transform duration-200 group-hover:scale-105 group-active:scale-95 bg-[#1D86E8]">
-          <img
-            src={gameIconSrc}
-            alt="Panda's Mystery Run Game"
-            className="w-full h-full object-cover"
-          />
-        </div>
-        <span className="-mt-2 relative z-10 px-2.5 py-0.5 rounded-full bg-[#3E9611] text-white font-manrope font-extrabold text-[9px] sm:text-[10px] tracking-[0.14em] uppercase shadow-md border border-white/80">
+        <img
+          src={gameIconSrc}
+          alt="Play Panda's Mystery Run"
+          className="w-16 h-16 sm:w-20 sm:h-20 object-contain drop-shadow-[0_10px_22px_rgba(15,48,20,0.38)] transition-transform duration-200 group-hover:scale-110 group-active:scale-95"
+        />
+        <span className="-mt-1.5 relative z-10 px-2.5 py-0.5 rounded-full bg-[#3E9611] text-white font-poppins font-semibold text-[9px] sm:text-[10px] tracking-[0.14em] uppercase shadow-md border border-white/85">
           Play
         </span>
       </button>

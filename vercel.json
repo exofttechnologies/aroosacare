@@ -22,7 +22,7 @@
       "destination": "/products/aroosa-baby-wipes/index.html"
     },
     {
-      "source": "/((?!assets/|images/|products/|product/|favicon|robots\\.txt|sitemap\\.xml|site\\.webmanifest).*)",
+      "source": "/((?!api/|assets/|images/|products/|product/|favicon|robots\\.txt|sitemap\\.xml|site\\.webmanifest).*)",
       "destination": "/index.html"
     }
   ],
