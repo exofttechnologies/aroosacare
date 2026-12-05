@@ -60,7 +60,11 @@ interface HudStats {
   currentStage: number;
 }
 
-export const PandasMysteryRun: React.FC = () => {
+interface PandasMysteryRunProps {
+  onBackToHome?: () => void;
+}
+
+export const PandasMysteryRun: React.FC<PandasMysteryRunProps> = ({ onBackToHome }) => {
   const mountRef = useRef<HTMLDivElement | null>(null);
 
   const [screen, setScreen] = useState<GameScreen>('loading');
@@ -283,6 +287,18 @@ export const PandasMysteryRun: React.FC = () => {
     resetRunWorld();
     setScreen('welcome');
   }, [resetRunWorld]);
+
+  const handleExitToHome = useCallback(() => {
+    runnerAudio.playClick();
+    runnerAudio.stopMusic();
+    setIsBookOpen(false);
+    resetRunWorld();
+    if (onBackToHome) {
+      onBackToHome();
+    } else {
+      setScreen('welcome');
+    }
+  }, [onBackToHome, resetRunWorld]);
 
   const toggleMute = useCallback(() => {
     const next = !runnerAudio.getMuted();
@@ -947,11 +963,24 @@ export const PandasMysteryRun: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/88 backdrop-blur-md shadow-md border border-white/80 pointer-events-auto">
-              <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-[#8CF230] to-[#36890A]" />
-              <span className="font-manrope font-extrabold text-xs tracking-[0.16em] text-slate-900 uppercase">
-                Aroosa Campaign
-              </span>
+            <div className="flex items-center gap-2 pointer-events-auto">
+              {onBackToHome && (
+                <button
+                  type="button"
+                  onClick={handleExitToHome}
+                  aria-label="Back to Home"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/90 hover:bg-white backdrop-blur-md shadow-md border border-white/80 text-slate-900 font-manrope font-extrabold text-xs tracking-[0.08em] uppercase transition-transform hover:scale-105 active:scale-95 cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Home</span>
+                </button>
+              )}
+              <div className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/88 backdrop-blur-md shadow-md border border-white/80">
+                <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-[#8CF230] to-[#36890A]" />
+                <span className="font-manrope font-extrabold text-xs tracking-[0.16em] text-slate-900 uppercase">
+                  Aroosa Campaign
+                </span>
+              </div>
             </div>
           )}
 
@@ -1200,8 +1229,18 @@ export const PandasMysteryRun: React.FC = () => {
                 className="w-full py-3 rounded-full bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-manrope font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Home className="w-4 h-4" />
-                <span>Main Menu</span>
+                <span>Game Menu</span>
               </button>
+              {onBackToHome && (
+                <button
+                  type="button"
+                  onClick={handleExitToHome}
+                  className="w-full py-3 rounded-full bg-slate-900 hover:bg-slate-800 text-white font-manrope font-bold text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <ArrowLeft className="w-4 h-4" />
+                  <span>Back to Home</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -1314,11 +1353,11 @@ export const PandasMysteryRun: React.FC = () => {
 
               <button
                 type="button"
-                onClick={goToMenu}
+                onClick={onBackToHome ? handleExitToHome : goToMenu}
                 className="py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-manrope font-bold text-xs uppercase tracking-[0.1em] flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Home className="w-3.5 h-3.5" />
-                <span>Main Menu</span>
+                <span>{onBackToHome ? 'Back to Home' : 'Main Menu'}</span>
               </button>
             </div>
           </div>
